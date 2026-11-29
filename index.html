@@ -642,13 +642,15 @@
     if(!currentUser) return;
     const post = posts.find(p => p.id === postId);
     if(!post) return;
+    if (!Array.isArray(post.likedByUsernames)) post.likedByUsernames = [];
+    post.likedByUsernames = [...new Set(post.likedByUsernames.filter(name => typeof name === 'string'))];
     const idx = post.likedByUsernames.indexOf(currentUser.username);
     if(idx === -1) {
       post.likedByUsernames.push(currentUser.username);
-      post.likes = (post.likes || 0) + 1;
+      post.likes = post.likedByUsernames.length;
     } else {
       post.likedByUsernames.splice(idx,1);
-      post.likes = Math.max(0, (post.likes || 0) - 1);
+      post.likes = post.likedByUsernames.length;
     }
     renderFeed();
   };
