@@ -622,10 +622,10 @@
       const parsedTime = new Date(typeof p.timestamp === 'string' ? p.timestamp : NaN);
       const timeStr = Number.isNaN(parsedTime.getTime()) ? 'Unknown time' : parsedTime.toLocaleString();
       html += `
-        <div class="post-card" data-postid="${p.id}">
+        <div class="post-card" data-postid="${escapeHtml(String(p.id))}">
           <div class="post-header">
             <div class="avatar" style="background: linear-gradient(145deg, #ec4899, #8b5cf6);">${escapeHtml(avatarLetter)}</div>
-            <div class="post-meta"><span class="post-author">${escapeHtml(p.authorName || p.authorUsername)}</span> <span class="post-time">${escapeHtml(timeStr)}</span></div>
+            <div class="post-meta"><span class="post-author">${escapeHtml(author)}</span> <span class="post-time">${escapeHtml(timeStr)}</span></div>
           </div>
           <div class="post-body">${escapeHtml(p.text)}</div>
           ${imageHtml}
