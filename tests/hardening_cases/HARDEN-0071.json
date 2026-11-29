@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0071",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Permit an absolute HTTPS post image with query parameters 71",
+  "input": "https://cdn.example.test/assets/71.png?version=71",
+  "expected": "https://cdn.example.test/assets/71.png?version=71"
+}
