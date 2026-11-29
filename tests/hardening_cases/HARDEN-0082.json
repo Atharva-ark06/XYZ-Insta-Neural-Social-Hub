@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0082",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Allow canonical HTTPS media URL 82",
+  "input": "https://cdn.example.test/assets/82.png?version=82",
+  "expected": "https://cdn.example.test/assets/82.png?version=82"
+}
