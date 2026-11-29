@@ -1,0 +1,9 @@
+{
+  "case_id": "HARDEN-0176",
+  "synthetic": true,
+  "kind": "verifier_equal",
+  "description": "Verify full stored password-hash comparison 176",
+  "expected": false,
+  "first": "0011",
+  "second": "001"
+}
