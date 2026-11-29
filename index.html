@@ -483,6 +483,7 @@
   let currentUser = null;         // { username, fullName, email, bio, avatarDataURL }
   let posts = [];                 // each: { id, authorName, authorUsername, text, imageUrl, likes, likedByUsernames, timestamp }
   let loggedIn = false;
+  let sessionRevision = 0;
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -731,6 +732,8 @@
     if(!currentUser) return;
     const file = e.target.files[0];
     if(!file) return;
+    const uploadRevision = sessionRevision;
+    const uploadUser = currentUser.username;
     if(!['image/jpeg', 'image/png'].includes(file.type) || file.size > MAX_AVATAR_BYTES) {
       e.target.value = '';
       showMessage('profile-msg', 'Choose a JPEG or PNG image no larger than 2 MB.', 'error');
@@ -751,9 +754,11 @@
       showMessage('profile-msg', 'Could not inspect the image.', 'error');
       return;
     }
+    if (sessionRevision !== uploadRevision || currentUser?.username !== uploadUser) return;
     const reader = new FileReader();
     reader.onerror = () => showMessage('profile-msg', 'Could not read this image file.', 'error');
     reader.onload = function(ev) {
+      if (sessionRevision !== uploadRevision || currentUser?.username !== uploadUser) return;
       if(typeof ev.target.result !== 'string' || !ev.target.result.startsWith('data:image/')) {
         showMessage('profile-msg', 'The selected file could not be validated.', 'error');
         return;
@@ -844,6 +849,7 @@
     }
     currentUser = { username: user.username, fullName: user.fullName, email: user.email, bio: user.bio || '', avatarDataURL: user.avatarDataURL || null };
     loggedIn = true;
+    sessionRevision++;
     document.getElementById('login-password').value = '';
     showMessage('login-msg', 'Welcome back!', 'success');
     setTimeout(() => {
@@ -860,6 +866,7 @@
   }
 
   function logout() {
+    sessionRevision++;
     currentUser = null; loggedIn = false;
     document.getElementById('app-section').classList.remove('visible');
     document.getElementById('feed-section').classList.remove('visible');
