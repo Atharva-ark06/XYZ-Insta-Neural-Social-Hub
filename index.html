@@ -611,13 +611,15 @@
     let html = '';
     for(let p of posts) {
       if (!p || typeof p !== 'object' || typeof p.text !== 'string' || typeof p.authorUsername !== 'string') continue;
-      const isLiked = currentUser && p.likedByUsernames && p.likedByUsernames.includes(currentUser.username);
+      const likedBy = Array.isArray(p.likedByUsernames) ? p.likedByUsernames : [];
+      const isLiked = Boolean(currentUser && likedBy.includes(currentUser.username));
       const likeClass = isLiked ? 'liked' : '';
       const likeCount = Number.isSafeInteger(p.likes) && p.likes >= 0 ? p.likes : 0;
-      const avatarLetter = p.authorName ? p.authorName.charAt(0).toUpperCase() : p.authorUsername.charAt(0).toUpperCase();
+      const author = typeof p.authorName === 'string' && p.authorName.trim() ? p.authorName : p.authorUsername;
+      const avatarLetter = author.slice(0, 1).toUpperCase();
       const safeUrl = safeImageUrl(p.imageUrl);
       const imageHtml = safeUrl ? `<img src="${escapeHtml(safeUrl)}" class="post-image" alt="External post image" loading="lazy" referrerpolicy="no-referrer">` : '';
-      const parsedTime = new Date(p.timestamp);
+      const parsedTime = new Date(typeof p.timestamp === 'string' ? p.timestamp : NaN);
       const timeStr = Number.isNaN(parsedTime.getTime()) ? 'Unknown time' : parsedTime.toLocaleString();
       html += `
         <div class="post-card" data-postid="${p.id}">
