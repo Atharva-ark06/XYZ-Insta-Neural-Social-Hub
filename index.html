@@ -458,6 +458,8 @@
   })();
 
   (function neuroBackground() {
+    // Animated WebGL is optional decoration; avoid continuous GPU work for reduced-motion users.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = document.getElementById('neuro-canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     if(!gl) return;
@@ -765,7 +767,11 @@
     }
     if (sessionRevision !== uploadRevision || currentUser?.username !== uploadUser) return;
     const reader = new FileReader();
-    reader.onerror = () => showMessage('profile-msg', 'Could not read this image file.', 'error');
+    reader.onerror = () => {
+      if (sessionRevision === uploadRevision && currentUser?.username === uploadUser) {
+        showMessage('profile-msg', 'Could not read this image file.', 'error');
+      }
+    };
     reader.onload = function(ev) {
       if (sessionRevision !== uploadRevision || currentUser?.username !== uploadUser) return;
       if(typeof ev.target.result !== 'string' || !ev.target.result.startsWith('data:image/')) {
