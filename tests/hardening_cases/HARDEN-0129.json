@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0129",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely HTML-escape text and event-handler markup case 129",
+  "input": "\" onmouseover=\"alert(129)",
+  "expected": "&quot; onmouseover=&quot;alert(129)"
+}
