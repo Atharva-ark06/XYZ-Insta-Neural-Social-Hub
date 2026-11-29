@@ -630,13 +630,21 @@
           <div class="post-body">${escapeHtml(p.text)}</div>
           ${imageHtml}
           <div class="post-actions">
-            <button class="act-btn ${likeClass}" onclick="toggleLikePost('${p.id}')">❤️ <span class="like-count">${likeCount}</span> Like</button>
-            <button class="act-btn" onclick="triggerCommentFocus()">💬 Comment</button>
+            <button class="act-btn ${likeClass}" data-action="like" data-postid="${escapeHtml(String(p.id))}" type="button" aria-pressed="${isLiked}">❤️ <span class="like-count">${likeCount}</span> Like</button>
+            <button class="act-btn" data-action="compose" type="button">💬 Comment</button>
           </div>
         </div>`;
     }
     feedContainer.innerHTML = html;
   }
+
+  // Delegate social actions without embedding dynamic identifiers into JavaScript.
+  document.getElementById('feed-list').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    if (button.dataset.action === 'like') window.toggleLikePost(button.dataset.postid);
+    if (button.dataset.action === 'compose') window.triggerCommentFocus();
+  });
 
   window.toggleLikePost = function(postId) {
     if(!currentUser) return;
