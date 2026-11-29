@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0150",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Escape special HTML characters in text 150",
+  "input": "a < b && b > c #150",
+  "expected": "a &lt; b &amp;&amp; b &gt; c #150"
+}
