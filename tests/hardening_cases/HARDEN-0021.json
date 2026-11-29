@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0021",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Accept constrained local account handle 21",
+  "input": "review_21_safe",
+  "expected": true
+}

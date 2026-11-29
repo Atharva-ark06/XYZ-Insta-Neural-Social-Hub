@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0125",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely HTML-escape text and event-handler markup case 125",
+  "input": "<img src=x onerror=alert(125)>",
+  "expected": "&lt;img src=x onerror=alert(125)&gt;"
+}

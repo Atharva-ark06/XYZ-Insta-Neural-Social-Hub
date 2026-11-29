@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0093",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Block unsafe URL scheme or userinfo variant 93",
+  "input": "ftp://example.test/93",
+  "expected": ""
+}

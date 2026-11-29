@@ -1,0 +1,11 @@
+{
+  "case_id": "HARDEN-0188",
+  "synthetic": true,
+  "kind": "hex_valid",
+  "description": "Decode or reject malformed password verifier hex 188",
+  "expected": [
+    171,
+    205
+  ],
+  "input": "abcd"
+}

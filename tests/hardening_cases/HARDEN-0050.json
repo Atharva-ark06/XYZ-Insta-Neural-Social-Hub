@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0050",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject invalid handle case 50: boundary variant 9",
+  "input": "name#50",
+  "expected": false
+}

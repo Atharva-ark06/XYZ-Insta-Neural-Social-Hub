@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0197",
+  "synthetic": true,
+  "kind": "synthetic_post",
+  "description": "Check provenance and sample reaction baseline of fictional post 197",
+  "expected": 21,
+  "index": 2
+}

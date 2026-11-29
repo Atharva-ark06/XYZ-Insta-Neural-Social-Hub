@@ -1,0 +1,15 @@
+{
+  "case_id": "HARDEN-0160",
+  "synthetic": true,
+  "kind": "image_signature",
+  "description": "Validate image MIME and binary magic bytes 160",
+  "expected": true,
+  "mime": "image/jpeg",
+  "bytes": [
+    255,
+    216,
+    255,
+    224,
+    160
+  ]
+}

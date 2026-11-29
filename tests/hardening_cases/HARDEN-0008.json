@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0008",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Accept alphanumeric local handle with underscore 8",
+  "input": "review_8_safe",
+  "expected": true
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "HARDEN-0185",
+  "synthetic": true,
+  "kind": "verifier_equal",
+  "description": "Compare complete PBKDF2 verifier without early mismatch 185",
+  "expected": true,
+  "first": "0f",
+  "second": "0F"
+}

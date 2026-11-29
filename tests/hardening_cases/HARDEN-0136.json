@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0136",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely HTML-escape text and event-handler markup case 136",
+  "input": "136\nnew line",
+  "expected": "136<br>new line"
+}

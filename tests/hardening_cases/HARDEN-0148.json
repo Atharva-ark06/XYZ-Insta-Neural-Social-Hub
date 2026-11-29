@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0148",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Escape special HTML characters in text 148",
+  "input": "148\nnew line",
+  "expected": "148<br>new line"
+}

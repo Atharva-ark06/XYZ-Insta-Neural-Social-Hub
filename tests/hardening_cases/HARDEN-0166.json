@@ -1,0 +1,18 @@
+{
+  "case_id": "HARDEN-0166",
+  "synthetic": true,
+  "kind": "image_signature",
+  "description": "Enforce binary image signature versus MIME declaration 166",
+  "expected": false,
+  "mime": "image/png",
+  "bytes": [
+    166,
+    80,
+    78,
+    71,
+    13,
+    10,
+    26,
+    10
+  ]
+}

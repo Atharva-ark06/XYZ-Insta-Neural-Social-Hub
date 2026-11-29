@@ -458,6 +458,8 @@
   })();
 
   (function neuroBackground() {
+    // Animated WebGL is optional decoration; avoid continuous GPU work for reduced-motion users.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = document.getElementById('neuro-canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     if(!gl) return;
@@ -483,6 +485,7 @@
   let currentUser = null;         // { username, fullName, email, bio, avatarDataURL }
   let posts = [];                 // each: { id, authorName, authorUsername, text, imageUrl, likes, likedByUsernames, timestamp }
   let loggedIn = false;
+  let sessionRevision = 0;
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -526,6 +529,15 @@
     }
   }
 
+  function isSupportedImageHeader(type, bytes) {
+    if (!bytes || typeof bytes.length !== 'number') return false;
+    const png = bytes.length >= 8 &&
+      [137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => bytes[i] === byte);
+    const jpeg = bytes.length >= 3 && bytes[0] === 0xff &&
+      bytes[1] === 0xd8 && bytes[2] === 0xff;
+    return (type === 'image/png' && png) || (type === 'image/jpeg' && jpeg);
+  }
+
   function bytesToHex(bytes) {
     return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
   }
@@ -533,6 +545,19 @@
   function hexToBytes(hex) {
     if (typeof hex !== 'string' || !/^(?:[0-9a-f]{2})+$/i.test(hex)) throw new Error('Invalid password hash');
     return new Uint8Array(hex.match(/.{2}/g).map((part) => parseInt(part, 16)));
+  }
+
+  function constantTimeHexEqual(first, second) {
+    // Keep comparison work independent of the first mismatching byte.
+    if (typeof first !== 'string' || typeof second !== 'string') return false;
+    const a = first.toLowerCase();
+    const b = second.toLowerCase();
+    let mismatch = a.length ^ b.length;
+    const length = Math.max(a.length, b.length);
+    for (let i = 0; i < length; i++) {
+      mismatch |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+    }
+    return mismatch === 0 && /^(?:[0-9a-f]{2})+$/.test(a);
   }
 
   async function hashPassword(password, saltHex) {
@@ -596,6 +621,7 @@
       text: '[SYNTHETIC POST] ' + text,
       imageUrl: '',
       likes: [12, 7, 21, 9, 4, 16, 6, 3][index],
+      baseLikes: [12, 7, 21, 9, 4, 16, 6, 3][index],
       likedByUsernames: [],
       timestamp: new Date(now - (index + 1) * 45 * 60_000).toISOString(),
     }));
@@ -611,42 +637,55 @@
     let html = '';
     for(let p of posts) {
       if (!p || typeof p !== 'object' || typeof p.text !== 'string' || typeof p.authorUsername !== 'string') continue;
-      const isLiked = currentUser && p.likedByUsernames && p.likedByUsernames.includes(currentUser.username);
+      const likedBy = Array.isArray(p.likedByUsernames) ? p.likedByUsernames : [];
+      const isLiked = Boolean(currentUser && likedBy.includes(currentUser.username));
       const likeClass = isLiked ? 'liked' : '';
       const likeCount = Number.isSafeInteger(p.likes) && p.likes >= 0 ? p.likes : 0;
-      const avatarLetter = p.authorName ? p.authorName.charAt(0).toUpperCase() : p.authorUsername.charAt(0).toUpperCase();
+      const author = typeof p.authorName === 'string' && p.authorName.trim() ? p.authorName : p.authorUsername;
+      const avatarLetter = author.slice(0, 1).toUpperCase();
       const safeUrl = safeImageUrl(p.imageUrl);
       const imageHtml = safeUrl ? `<img src="${escapeHtml(safeUrl)}" class="post-image" alt="External post image" loading="lazy" referrerpolicy="no-referrer">` : '';
-      const parsedTime = new Date(p.timestamp);
+      const parsedTime = new Date(typeof p.timestamp === 'string' ? p.timestamp : NaN);
       const timeStr = Number.isNaN(parsedTime.getTime()) ? 'Unknown time' : parsedTime.toLocaleString();
       html += `
-        <div class="post-card" data-postid="${p.id}">
+        <div class="post-card" data-postid="${escapeHtml(String(p.id))}">
           <div class="post-header">
             <div class="avatar" style="background: linear-gradient(145deg, #ec4899, #8b5cf6);">${escapeHtml(avatarLetter)}</div>
-            <div class="post-meta"><span class="post-author">${escapeHtml(p.authorName || p.authorUsername)}</span> <span class="post-time">${escapeHtml(timeStr)}</span></div>
+            <div class="post-meta"><span class="post-author">${escapeHtml(author)}</span> <span class="post-time">${escapeHtml(timeStr)}</span></div>
           </div>
           <div class="post-body">${escapeHtml(p.text)}</div>
           ${imageHtml}
           <div class="post-actions">
-            <button class="act-btn ${likeClass}" onclick="toggleLikePost('${p.id}')">❤️ <span class="like-count">${likeCount}</span> Like</button>
-            <button class="act-btn" onclick="triggerCommentFocus()">💬 Comment</button>
+            <button class="act-btn ${likeClass}" data-action="like" data-postid="${escapeHtml(String(p.id))}" type="button" aria-pressed="${isLiked}">❤️ <span class="like-count">${likeCount}</span> Like</button>
+            <button class="act-btn" data-action="compose" type="button">💬 Comment</button>
           </div>
         </div>`;
     }
     feedContainer.innerHTML = html;
   }
 
+  // Delegate social actions without embedding dynamic identifiers into JavaScript.
+  document.getElementById('feed-list').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    if (button.dataset.action === 'like') window.toggleLikePost(button.dataset.postid);
+    if (button.dataset.action === 'compose') window.triggerCommentFocus();
+  });
+
   window.toggleLikePost = function(postId) {
     if(!currentUser) return;
     const post = posts.find(p => p.id === postId);
     if(!post) return;
+    if (!Array.isArray(post.likedByUsernames)) post.likedByUsernames = [];
+    post.likedByUsernames = [...new Set(post.likedByUsernames.filter(name => typeof name === 'string'))];
+    const baseLikes = Number.isSafeInteger(post.baseLikes) && post.baseLikes >= 0 ? post.baseLikes : 0;
     const idx = post.likedByUsernames.indexOf(currentUser.username);
     if(idx === -1) {
       post.likedByUsernames.push(currentUser.username);
-      post.likes = (post.likes || 0) + 1;
+      post.likes = baseLikes + post.likedByUsernames.length;
     } else {
       post.likedByUsernames.splice(idx,1);
-      post.likes = Math.max(0, (post.likes || 0) - 1);
+      post.likes = baseLikes + post.likedByUsernames.length;
     }
     renderFeed();
   };
@@ -706,6 +745,8 @@
     if(!currentUser) return;
     const file = e.target.files[0];
     if(!file) return;
+    const uploadRevision = sessionRevision;
+    const uploadUser = currentUser.username;
     if(!['image/jpeg', 'image/png'].includes(file.type) || file.size > MAX_AVATAR_BYTES) {
       e.target.value = '';
       showMessage('profile-msg', 'Choose a JPEG or PNG image no larger than 2 MB.', 'error');
@@ -714,9 +755,7 @@
     // MIME labels are client claims; validate basic PNG/JPEG magic bytes too.
     try {
       const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-      const png = signature.length >= 8 && [137,80,78,71,13,10,26,10].every((byte, index) => signature[index] === byte);
-      const jpeg = signature.length >= 3 && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
-      if (!((file.type === 'image/png' && png) || (file.type === 'image/jpeg' && jpeg))) {
+      if (!isSupportedImageHeader(file.type, signature)) {
         e.target.value = '';
         showMessage('profile-msg', 'Invalid file content: choose a real JPEG or PNG image.', 'error');
         return;
@@ -726,9 +765,15 @@
       showMessage('profile-msg', 'Could not inspect the image.', 'error');
       return;
     }
+    if (sessionRevision !== uploadRevision || currentUser?.username !== uploadUser) return;
     const reader = new FileReader();
-    reader.onerror = () => showMessage('profile-msg', 'Could not read this image file.', 'error');
+    reader.onerror = () => {
+      if (sessionRevision === uploadRevision && currentUser?.username === uploadUser) {
+        showMessage('profile-msg', 'Could not read this image file.', 'error');
+      }
+    };
     reader.onload = function(ev) {
+      if (sessionRevision !== uploadRevision || currentUser?.username !== uploadUser) return;
       if(typeof ev.target.result !== 'string' || !ev.target.result.startsWith('data:image/')) {
         showMessage('profile-msg', 'The selected file could not be validated.', 'error');
         return;
@@ -800,7 +845,7 @@
       let matches = false;
       if(user.passwordSalt && user.passwordHash) {
         const derived = await hashPassword(password, user.passwordSalt);
-        matches = derived.hash === user.passwordHash;
+        matches = constantTimeHexEqual(derived.hash, user.passwordHash);
       } else if(typeof user.password === 'string') {
         // One-time migration for accounts created by the previous prototype.
         matches = user.password === password;
@@ -819,6 +864,7 @@
     }
     currentUser = { username: user.username, fullName: user.fullName, email: user.email, bio: user.bio || '', avatarDataURL: user.avatarDataURL || null };
     loggedIn = true;
+    sessionRevision++;
     document.getElementById('login-password').value = '';
     showMessage('login-msg', 'Welcome back!', 'success');
     setTimeout(() => {
@@ -835,6 +881,7 @@
   }
 
   function logout() {
+    sessionRevision++;
     currentUser = null; loggedIn = false;
     document.getElementById('app-section').classList.remove('visible');
     document.getElementById('feed-section').classList.remove('visible');

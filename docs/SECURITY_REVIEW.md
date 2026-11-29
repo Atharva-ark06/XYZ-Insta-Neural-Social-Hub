@@ -38,3 +38,22 @@ Run npm test with Node.js 18+. CI runs the same source-level checks on pull requ
 ## Recommendation
 
 Keep the application explicitly labelled as a frontend prototype. Before production use, implement a trusted backend, server-side password hashing, session management, authorization, validated uploads, rate limiting, and security headers; then conduct a separate security review.
+
+## Follow-up audit — November 29, 2026
+
+| Area | Status | Evidence and limitation |
+| --- | --- | --- |
+| Post identifier injection | Mitigated | HTML-escaped IDs, delegated click handlers instead of dynamic inline JavaScript |
+| Unexpected feed data | Hardened | Defensive author, timestamp, reaction-array handling and invalid-record skips |
+| Password comparison | Improved for demo | Fixed-length hash comparison avoids early character mismatch; browser storage is still fully client-controlled |
+| Avatar-upload race | Mitigated | Session revision guards reject outdated asynchronous image reads after logout |
+| Client image uploads | Partial | JPEG/PNG magic bytes and declared type are checked; this does not decode or scan images server-side |
+| Synthetic feed integrity | Documented | Demo reaction baselines are retained without representing real engagement |
+| Reduced-motion rendering | Improved | WebGL animation is not started when reduced motion is requested |
+| Pages deployment disclosure | Improved | Artifact contains only the public static page; no remote API or live auth exists |
+| Dependency risk | Audit required | Lockfile remains dependency-free; GitHub Actions executes npm audit on PR head |
+
+The 200-case functional matrix checks helper behavior and unsafe-input
+boundaries, not the security of an external server. Real account access
+controls, backend authentication, persistent event storage, abuse prevention,
+CSP response headers and an independent penetration test remain future work.

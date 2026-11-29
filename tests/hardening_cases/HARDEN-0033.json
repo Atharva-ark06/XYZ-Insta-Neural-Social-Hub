@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0033",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject disallowed handle character or length 33",
+  "input": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "expected": false
+}

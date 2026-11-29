@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0107",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject unsafe media protocol or credential variant 107",
+  "input": "https://user107:secret@cdn.example.test/media.png",
+  "expected": ""
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0098",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Block unsafe URL scheme or userinfo variant 98",
+  "input": "mailto:user98@example.test",
+  "expected": ""
+}

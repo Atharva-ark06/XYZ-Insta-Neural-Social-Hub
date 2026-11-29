@@ -66,7 +66,7 @@ Do not confuse the eight labeled fictional posts with actual user activity.
   case-insensitively, and reject malformed in-memory post objects before display.
 - Keep the existing top-right light/dark toggle and improve its focus/hover
   states, typography, mobile wrapping, and reduced-motion behavior.
-- Run additional executable URL, HTML escaping, UTF-8/hex verifier, username,
+- Run additional executable URL, HTML escaping, hex verifier, username,
   and synthetic-feed boundary test fixtures alongside the existing tests.
 - Review the dependency lockfile and GitHub Actions workflow rather than
   claiming a server-side authentication or real API which does not exist.
@@ -83,6 +83,50 @@ These checks verify selected properties of a static demo only. **Do not use
 real passwords or personal data.** For production authentication, storage,
 rate limiting, and a live activity feed, add a separately deployed secured
 backend and database, then perform an independent security review.
+
+## November 29, 2026: feed, authentication and deployment hardening
+
+This review targets the browser demo's remaining concrete security and UX
+edges. It **does not** turn GitHub Pages into an authenticated backend.
+
+- **Rendering / XSS:** user-controlled post identifiers are HTML-escaped in
+  attributes. The feed uses delegated DOM events instead of interpolating post
+  IDs into inline JavaScript, and skips malformed author, timestamp or reaction
+  records. It keeps the intended bold typography, hoverable cards and top-right
+  accessible light/dark theme.
+- **Authentication:** password-verifier strings are compared without stopping
+  at the first differing character. This improves the local prototype but
+  **does not replace a server-side authentication system**, rate limiting,
+  session protection, multi-factor authentication, or authorization.
+- **Uploads:** shared JPEG/PNG file-signature validation has executable tests.
+  Async avatar reads are tied to the active local session so an upload started
+  before logout cannot update a different account's avatar.
+- **Demo metrics:** eight explicitly labeled, fictional feed posts preserve
+  their original example reaction baselines when a visitor toggles a local
+  like. They are browser-only and never represent real accounts or remote data.
+- **Accessibility/performance:** users who prefer reduced motion skip the
+  decorative WebGL rendering loop, reducing continuous GPU activity.
+- **Deployment:** Pages now packages only the public `index.html` rather
+  than shipping tests, documentation and repository internals as web content.
+  A green deployment check does not confirm an API, because this repository
+  contains **no backend implementation**.
+- **Coverage:** 200 individually traceable JSON test scenarios run against
+  the shipped functions for safe usernames, HTTPS media URLs, HTML escaping,
+  binary image signatures, verifier comparisons, hex parsing and fictional
+  sample post integrity. All tests and the npm security audit must pass on the
+  final PR head before merging.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm audit --audit-level=high
+```
+
+The local demo stores account hashes in editable browser storage, does not
+provide cross-device persistence, and must not be used with real credentials
+or private media. To implement a live feed, add a separately deployed secured
+HTTPS API, persistent database, access controls, and server-side validation
+before connecting the static frontend.
 
 ## Features
 

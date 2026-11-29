@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0095",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Block unsafe URL scheme or userinfo variant 95",
+  "input": "/local/95",
+  "expected": ""
+}

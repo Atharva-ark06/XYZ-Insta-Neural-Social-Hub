@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0110",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject unsafe media protocol or credential variant 110",
+  "input": "file:///tmp/110",
+  "expected": ""
+}

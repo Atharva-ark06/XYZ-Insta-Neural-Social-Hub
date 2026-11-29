@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0149",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Escape special HTML characters in text 149",
+  "input": "<img src=x onerror=alert(149)>",
+  "expected": "&lt;img src=x onerror=alert(149)&gt;"
+}
