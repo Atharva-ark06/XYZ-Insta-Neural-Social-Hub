@@ -610,6 +610,7 @@
       text: '[SYNTHETIC POST] ' + text,
       imageUrl: '',
       likes: [12, 7, 21, 9, 4, 16, 6, 3][index],
+      baseLikes: [12, 7, 21, 9, 4, 16, 6, 3][index],
       likedByUsernames: [],
       timestamp: new Date(now - (index + 1) * 45 * 60_000).toISOString(),
     }));
@@ -666,13 +667,14 @@
     if(!post) return;
     if (!Array.isArray(post.likedByUsernames)) post.likedByUsernames = [];
     post.likedByUsernames = [...new Set(post.likedByUsernames.filter(name => typeof name === 'string'))];
+    const baseLikes = Number.isSafeInteger(post.baseLikes) && post.baseLikes >= 0 ? post.baseLikes : 0;
     const idx = post.likedByUsernames.indexOf(currentUser.username);
     if(idx === -1) {
       post.likedByUsernames.push(currentUser.username);
-      post.likes = post.likedByUsernames.length;
+      post.likes = baseLikes + post.likedByUsernames.length;
     } else {
       post.likedByUsernames.splice(idx,1);
-      post.likes = post.likedByUsernames.length;
+      post.likes = baseLikes + post.likedByUsernames.length;
     }
     renderFeed();
   };
