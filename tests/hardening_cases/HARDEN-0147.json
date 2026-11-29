@@ -1,0 +1,8 @@
+{
+  "case_id": "HARDEN-0147",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Escape special HTML characters in text 147",
+  "input": "\" onmouseover=\"alert(147)",
+  "expected": "&quot; onmouseover=&quot;alert(147)"
+}
