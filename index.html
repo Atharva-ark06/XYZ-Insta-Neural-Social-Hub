@@ -535,6 +535,19 @@
     return new Uint8Array(hex.match(/.{2}/g).map((part) => parseInt(part, 16)));
   }
 
+  function constantTimeHexEqual(first, second) {
+    // Keep comparison work independent of the first mismatching byte.
+    if (typeof first !== 'string' || typeof second !== 'string') return false;
+    const a = first.toLowerCase();
+    const b = second.toLowerCase();
+    let mismatch = a.length ^ b.length;
+    const length = Math.max(a.length, b.length);
+    for (let i = 0; i < length; i++) {
+      mismatch |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+    }
+    return mismatch === 0 && /^(?:[0-9a-f]{2})+$/.test(a);
+  }
+
   async function hashPassword(password, saltHex) {
     if (!window.crypto?.subtle || !window.isSecureContext) {
       throw new Error('Password hashing requires HTTPS or localhost in a modern browser.');
@@ -812,7 +825,7 @@
       let matches = false;
       if(user.passwordSalt && user.passwordHash) {
         const derived = await hashPassword(password, user.passwordSalt);
-        matches = derived.hash === user.passwordHash;
+        matches = constantTimeHexEqual(derived.hash, user.passwordHash);
       } else if(typeof user.password === 'string') {
         // One-time migration for accounts created by the previous prototype.
         matches = user.password === password;
