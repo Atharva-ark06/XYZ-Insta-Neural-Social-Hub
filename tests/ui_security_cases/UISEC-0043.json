@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0043",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject malformed or overlength username 43",
+  "input": "bad-hyphen-43",
+  "expected": false
+}
