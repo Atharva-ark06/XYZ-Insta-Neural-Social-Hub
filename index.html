@@ -837,8 +837,8 @@
     const storedUsers = readUsers();
     let user = storedUsers.find((entry) => entry.username.toLowerCase() === username.toLowerCase());
     if(!user) {
-      // Avoid embedding an arbitrary user lookup result into the rendered page.
       showMessage('login-msg', 'Invalid credentials.', 'error');
+      document.getElementById('login-password').value = '';
       return;
     }
     try {
@@ -857,9 +857,15 @@
           saveUsers(storedUsers);
         }
       }
-      if(!matches) { showMessage('login-msg', 'Invalid credentials.', 'error'); return; }
-    } catch (error) {
-      showMessage('login-msg', error.message || 'Could not verify credentials.', 'error');
+      if(!matches) {
+        showMessage('login-msg', 'Invalid credentials.', 'error');
+        document.getElementById('login-password').value = '';
+        return;
+      }
+    } catch {
+      // Never expose internal verifier or browser-storage error details in the login UI.
+      showMessage('login-msg', 'Could not verify these demo credentials.', 'error');
+      document.getElementById('login-password').value = '';
       return;
     }
     currentUser = { username: user.username, fullName: user.fullName, email: user.email, bio: user.bio || '', avatarDataURL: user.avatarDataURL || null };
