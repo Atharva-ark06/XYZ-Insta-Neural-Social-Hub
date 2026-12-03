@@ -1,0 +1,15 @@
+{
+  "case_id": "UISEC-0176",
+  "synthetic": true,
+  "kind": "image_signature",
+  "description": "Validate image header authenticity 176",
+  "expected": false,
+  "mime": "image/png",
+  "bytes": [
+    255,
+    216,
+    255,
+    224,
+    176
+  ]
+}
