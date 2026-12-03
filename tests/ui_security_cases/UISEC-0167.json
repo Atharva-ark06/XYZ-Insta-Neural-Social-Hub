@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0167",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely escape HTML elements and attribute delimiters 167",
+  "input": "line 167\nnext",
+  "expected": "line 167<br>next"
+}
