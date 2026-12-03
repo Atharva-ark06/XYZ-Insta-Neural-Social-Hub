@@ -353,6 +353,14 @@
       .post-actions { flex-wrap: wrap; gap: 8px; }
       .theme-toggle { width: 44px; height: 44px; }
     }
+    .feed-disclaimer { margin: -6px 0 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: .85rem; font-weight: 750; line-height: 1.6; color: var(--text-main); background: var(--surface-hover); }
+    .post-card:hover { border-color: var(--primary-hov); box-shadow: 0 12px 30px rgba(124,58,237,.14); transform: translateY(-2px); }
+    .post-author { font-weight: 800; }
+    .post-time { font-weight: 650; font-size: .8rem; }
+    .field label { font-size: 1rem; font-weight: 750; }
+    .field input, .field textarea { min-height: 48px; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary-hov); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .post-card:hover { transform: none; } }
   </style>
 </head>
 <body>
@@ -432,6 +440,7 @@
   <!-- Feed Card -->
   <div class="card" id="feed-section">
     <div class="section-title">🌍 Global Feed</div>
+    <p class="feed-disclaimer" role="note">Demo feed · fictional posts generated in this browser · not real user activity</p>
     <div id="feed-list"><div class="empty-state">✨ No posts yet, start the conversation!</div></div>
   </div>
 </div>
