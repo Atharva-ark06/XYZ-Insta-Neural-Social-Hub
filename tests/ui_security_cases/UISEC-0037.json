@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0037",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject disallowed handle syntax or boundary 37",
+  "input": "dot.name.37",
+  "expected": false
+}
