@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0138",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject private-network and unsafe media reference 138",
+  "input": "https://10.0.0.139/138",
+  "expected": ""
+}
