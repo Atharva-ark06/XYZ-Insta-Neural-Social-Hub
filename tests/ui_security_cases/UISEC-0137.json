@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0137",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject private-network and unsafe media reference 137",
+  "input": "https://192.168.1.138/137",
+  "expected": ""
+}
