@@ -456,6 +456,7 @@
     html.setAttribute('data-theme', saved);
     btn.textContent = saved === 'dark' ? '☀️' : '🌙';
     btn.setAttribute('aria-pressed', String(saved === 'light'));
+    btn.setAttribute('aria-label', saved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     btn.addEventListener('click', () => {
       const cur = html.getAttribute('data-theme');
       const next = cur === 'dark' ? 'light' : 'dark';
@@ -463,6 +464,7 @@
       try { localStorage.setItem('theme', next); } catch { /* private browsing */ }
       btn.setAttribute('aria-pressed', String(next === 'light'));
       btn.textContent = next === 'dark' ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     });
   })();
 
