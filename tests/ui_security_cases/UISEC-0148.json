@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0148",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely escape HTML elements and attribute delimiters 148",
+  "input": "A'B & C 148",
+  "expected": "A&#39;B &amp; C 148"
+}
