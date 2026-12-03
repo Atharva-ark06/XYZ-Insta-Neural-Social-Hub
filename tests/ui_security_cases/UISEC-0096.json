@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0096",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject unsafe or local image URL case 96",
+  "input": "javascript:alert(96)",
+  "expected": ""
+}
