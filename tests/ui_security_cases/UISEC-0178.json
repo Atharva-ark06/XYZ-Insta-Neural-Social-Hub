@@ -1,0 +1,17 @@
+{
+  "case_id": "UISEC-0178",
+  "synthetic": true,
+  "kind": "image_signature",
+  "description": "Validate image header authenticity 178",
+  "expected": false,
+  "mime": "image/png",
+  "bytes": [
+    137,
+    80,
+    78,
+    71,
+    13,
+    10,
+    26
+  ]
+}
