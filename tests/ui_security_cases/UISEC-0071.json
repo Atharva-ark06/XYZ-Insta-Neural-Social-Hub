@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0071",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Accept canonical remote HTTPS image 71",
+  "input": "https://images.example.org/posts/71.png?version=71",
+  "expected": "https://images.example.org/posts/71.png?version=71"
+}
