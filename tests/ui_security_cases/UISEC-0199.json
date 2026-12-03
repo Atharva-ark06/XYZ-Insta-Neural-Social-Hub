@@ -1,0 +1,15 @@
+{
+  "case_id": "UISEC-0199",
+  "synthetic": true,
+  "kind": "image_signature",
+  "description": "Check declared image MIME against actual file signature 199",
+  "mime": "image/jpeg",
+  "bytes": [
+    255,
+    216,
+    255,
+    224,
+    199
+  ],
+  "expected": true
+}
