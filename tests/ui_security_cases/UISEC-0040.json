@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0040",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject disallowed handle syntax or boundary 40",
+  "input": "aaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expected": false
+}
