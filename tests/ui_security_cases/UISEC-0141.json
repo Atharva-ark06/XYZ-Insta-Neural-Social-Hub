@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0141",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely escape HTML elements and attribute delimiters 141",
+  "input": "\" onclick=\"alert(141)",
+  "expected": "&quot; onclick=&quot;alert(141)"
+}
