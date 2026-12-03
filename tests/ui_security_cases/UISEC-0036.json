@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0036",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject disallowed handle syntax or boundary 36",
+  "input": "bad-hyphen-36",
+  "expected": false
+}
