@@ -26,7 +26,7 @@ test('HTML escaping includes quotes as well as markup delimiters', () => {
 
 test('post images must use HTTPS URLs', () => {
   assert.match(html, /function safeImageUrl/);
-  assert.match(html, /url\.protocol === 'https:'/);
+  assert.match(html, /url\.protocol !== 'https:'/);
   assert.match(html, /referrerpolicy="no-referrer"/);
 });
 

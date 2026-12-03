@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0035",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject disallowed handle syntax or boundary 35",
+  "input": "no space 35",
+  "expected": false
+}

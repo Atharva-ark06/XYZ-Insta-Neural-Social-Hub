@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0134",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject private-network and unsafe media reference 134",
+  "input": "/relative/134.png",
+  "expected": ""
+}

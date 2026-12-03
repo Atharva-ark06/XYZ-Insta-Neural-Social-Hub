@@ -128,6 +128,53 @@ or private media. To implement a live feed, add a separately deployed secured
 HTTPS API, persistent database, access controls, and server-side validation
 before connecting the static frontend.
 
+## December 3, 2026: focused browser security and UI review
+
+This review follows the previous merged browser-demo hardening work. The project
+continues to be **static HTML/CSS/JavaScript on GitHub Pages**: it has **no
+backend API**, live authentication server, connected database, or remotely
+synchronized feed. Never use real credentials or sensitive content here.
+
+### Security and usability
+
+- Demo login now clears failed passwords and returns a generic validation
+  message instead of exposing lower-level hashing or storage errors.
+- Browser feedback timers are coordinated so older messages do not hide newer
+  messages prematurely.
+- The post-image URL validator rejects credentials, non-HTTPS schemes, obvious
+  private/local IPv4 ranges, localhost, and IPv6 literal hosts. It is a
+  browser-side media guard, **not a full URL reputation scanner** or SSRF
+  defense for a future backend.
+- Account-name validation explicitly requires strings.
+- Global feed now prominently identifies all sample posts as **fictional
+  browser-generated data**. The existing top-right theme button has accessible
+  state and action labels, and more prominent form labels and card hover/focus
+  states are provided for both themes.
+- 200 new indexed automated cases under `tests/ui_security_cases` exercise
+  the actual shipped username, URL, HTML escaping and image-signature helpers.
+  Existing regression suites and dependency audits remain active.
+
+### Dependency and CI policy
+
+There are **no npm runtime or development dependencies** in the current
+manifest/lockfile. GitHub Actions uses a locked install, executes the
+Node.js test runner and runs `npm audit --audit-level=high`. The static Pages
+workflow publishes only the public HTML file. No Dependabot, Renovate, Snyk
+automation or automatic dependency-update PR workflow is added.
+
+Run:
+
+```bash
+npm ci --ignore-scripts
+npm test
+npm audit --audit-level=high
+python3 -m http.server 8000
+```
+
+This is not a penetration-test certificate. Production auth, server-side
+authorization, request rate limiting, durable storage, CSP enforcement,
+upload content scanning and live API integration remain unimplemented.
+
 ## Features
 
 - Register, log in, and log out in the current browser

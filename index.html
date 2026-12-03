@@ -353,6 +353,14 @@
       .post-actions { flex-wrap: wrap; gap: 8px; }
       .theme-toggle { width: 44px; height: 44px; }
     }
+    .feed-disclaimer { margin: -6px 0 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: .85rem; font-weight: 750; line-height: 1.6; color: var(--text-main); background: var(--surface-hover); }
+    .post-card:hover { border-color: var(--primary-hov); box-shadow: 0 12px 30px rgba(124,58,237,.14); transform: translateY(-2px); }
+    .post-author { font-weight: 800; }
+    .post-time { font-weight: 650; font-size: .8rem; }
+    .field label { font-size: 1rem; font-weight: 750; }
+    .field input, .field textarea { min-height: 48px; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary-hov); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .post-card:hover { transform: none; } }
   </style>
 </head>
 <body>
@@ -432,6 +440,7 @@
   <!-- Feed Card -->
   <div class="card" id="feed-section">
     <div class="section-title">🌍 Global Feed</div>
+    <p class="feed-disclaimer" role="note">Demo feed · fictional posts generated in this browser · not real user activity</p>
     <div id="feed-list"><div class="empty-state">✨ No posts yet, start the conversation!</div></div>
   </div>
 </div>
@@ -447,6 +456,7 @@
     html.setAttribute('data-theme', saved);
     btn.textContent = saved === 'dark' ? '☀️' : '🌙';
     btn.setAttribute('aria-pressed', String(saved === 'light'));
+    btn.setAttribute('aria-label', saved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     btn.addEventListener('click', () => {
       const cur = html.getAttribute('data-theme');
       const next = cur === 'dark' ? 'light' : 'dark';
@@ -454,6 +464,7 @@
       try { localStorage.setItem('theme', next); } catch { /* private browsing */ }
       btn.setAttribute('aria-pressed', String(next === 'light'));
       btn.textContent = next === 'dark' ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     });
   })();
 
@@ -515,15 +526,19 @@
   }
 
   function validUsername(value) {
-    return /^[a-zA-Z0-9_]{3,24}$/.test(value);
+    return typeof value === 'string' && /^[a-zA-Z0-9_]{3,24}$/.test(value);
   }
 
   function safeImageUrl(value) {
     if (typeof value !== 'string' || !/^https:\/\//i.test(value.trim())) return '';
     try {
       const url = new URL(value.trim());
-      // Do not accept embedded URL credentials or relative/scheme-relative links.
-      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+      // Only permit public HTTPS media URLs without embedded credentials.
+      if (url.protocol !== 'https:' || url.username || url.password) return '';
+      if (!url.hostname.includes('.') || url.hostname.toLowerCase() === 'localhost') return '';
+      if (/^(?:127|10|0|192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01]))\./.test(url.hostname)) return '';
+      if (url.hostname.startsWith('[')) return '';
+      return url.href;
     } catch {
       return '';
     }
@@ -575,12 +590,18 @@
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(users));
   }
 
+  const messageTimeouts = new Map();
   function showMessage(elId, msg, type) {
-    let el = document.getElementById(elId);
-    if(!el) return;
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (messageTimeouts.has(elId)) clearTimeout(messageTimeouts.get(elId));
     el.textContent = msg;
     el.className = `msg show ${type === 'success' ? 'msg-success' : 'msg-error'}`;
-    setTimeout(() => el.classList.remove('show'), 3500);
+    const timeout = setTimeout(() => {
+      el.classList.remove('show');
+      messageTimeouts.delete(elId);
+    }, 3500);
+    messageTimeouts.set(elId, timeout);
   }
 
   function updateProfileUI() {
@@ -710,6 +731,7 @@
       timestamp: new Date().toISOString()
     };
     posts.unshift(newPost);
+    // The feed remains browser memory only: no remote endpoint is contacted.
     if (posts.length > 250) posts.length = 250; // Limit browser-only memory usage.
     document.getElementById('post-text').value = '';
     document.getElementById('post-image-url').value = '';
@@ -837,8 +859,8 @@
     const storedUsers = readUsers();
     let user = storedUsers.find((entry) => entry.username.toLowerCase() === username.toLowerCase());
     if(!user) {
-      // Avoid embedding an arbitrary user lookup result into the rendered page.
       showMessage('login-msg', 'Invalid credentials.', 'error');
+      document.getElementById('login-password').value = '';
       return;
     }
     try {
@@ -857,9 +879,15 @@
           saveUsers(storedUsers);
         }
       }
-      if(!matches) { showMessage('login-msg', 'Invalid credentials.', 'error'); return; }
-    } catch (error) {
-      showMessage('login-msg', error.message || 'Could not verify credentials.', 'error');
+      if(!matches) {
+        showMessage('login-msg', 'Invalid credentials.', 'error');
+        document.getElementById('login-password').value = '';
+        return;
+      }
+    } catch {
+      // Never expose internal verifier or browser-storage error details in the login UI.
+      showMessage('login-msg', 'Could not verify these demo credentials.', 'error');
+      document.getElementById('login-password').value = '';
       return;
     }
     currentUser = { username: user.username, fullName: user.fullName, email: user.email, bio: user.bio || '', avatarDataURL: user.avatarDataURL || null };

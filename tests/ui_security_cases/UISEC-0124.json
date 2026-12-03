@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0124",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject private-network and unsafe media reference 124",
+  "input": "data:image/svg+xml,<svg id=\"124\">",
+  "expected": ""
+}

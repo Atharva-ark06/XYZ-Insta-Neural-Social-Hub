@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0025",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Accept valid unique underscore username variation 25",
+  "input": "review_025",
+  "expected": true
+}
