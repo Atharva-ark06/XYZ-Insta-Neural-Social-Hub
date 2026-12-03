@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0106",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject unsafe image URL variant 106",
+  "input": "data:image/svg+xml,<svg id=\"106\">",
+  "expected": ""
+}
