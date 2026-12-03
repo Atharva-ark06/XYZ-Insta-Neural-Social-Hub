@@ -731,6 +731,7 @@
       timestamp: new Date().toISOString()
     };
     posts.unshift(newPost);
+    // The feed remains browser memory only: no remote endpoint is contacted.
     if (posts.length > 250) posts.length = 250; // Limit browser-only memory usage.
     document.getElementById('post-text').value = '';
     document.getElementById('post-image-url').value = '';
