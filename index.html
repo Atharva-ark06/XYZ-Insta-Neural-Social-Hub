@@ -522,8 +522,12 @@
     if (typeof value !== 'string' || !/^https:\/\//i.test(value.trim())) return '';
     try {
       const url = new URL(value.trim());
-      // Do not accept embedded URL credentials or relative/scheme-relative links.
-      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+      // Only permit public HTTPS media URLs without embedded credentials.
+      if (url.protocol !== 'https:' || url.username || url.password) return '';
+      if (!url.hostname.includes('.') || url.hostname.toLowerCase() === 'localhost') return '';
+      if (/^(?:127|10|0|192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01]))\./.test(url.hostname)) return '';
+      if (url.hostname.startsWith('[')) return '';
+      return url.href;
     } catch {
       return '';
     }
