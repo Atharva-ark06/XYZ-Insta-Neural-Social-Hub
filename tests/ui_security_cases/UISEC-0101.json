@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0101",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject unsafe image URL variant 101",
+  "input": "https://192.168.1.102/101",
+  "expected": ""
+}
