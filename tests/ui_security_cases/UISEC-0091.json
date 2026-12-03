@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0091",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Accept valid external HTTPS image 91",
+  "input": "https://images.example.org/posts/91.png?version=91",
+  "expected": "https://images.example.org/posts/91.png?version=91"
+}
