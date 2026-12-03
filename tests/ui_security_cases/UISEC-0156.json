@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0156",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely escape HTML elements and attribute delimiters 156",
+  "input": "<script>alert('156')</script>",
+  "expected": "&lt;script&gt;alert(&#39;156&#39;)&lt;/script&gt;"
+}
