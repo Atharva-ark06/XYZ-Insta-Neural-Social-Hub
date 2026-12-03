@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0123",
+  "synthetic": true,
+  "kind": "image_url",
+  "description": "Reject private-network and unsafe media reference 123",
+  "input": "javascript:alert(123)",
+  "expected": ""
+}
