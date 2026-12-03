@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0164",
+  "synthetic": true,
+  "kind": "escape_html",
+  "description": "Safely escape HTML elements and attribute delimiters 164",
+  "input": "Tom & Jerry <164>",
+  "expected": "Tom &amp; Jerry &lt;164&gt;"
+}
