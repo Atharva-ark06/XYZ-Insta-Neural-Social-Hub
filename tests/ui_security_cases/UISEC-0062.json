@@ -1,0 +1,8 @@
+{
+  "case_id": "UISEC-0062",
+  "synthetic": true,
+  "kind": "username",
+  "description": "Reject malformed or overlength username 62",
+  "input": "email@62",
+  "expected": false
+}
